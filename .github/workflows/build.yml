@@ -15,6 +15,7 @@ jobs:
 
       - name: Build
         run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
           SPEC="$(find . -name project.yml -not -path '*/.git/*' | head -1)"
           if [ -z "$SPEC" ]; then echo "project.yml 을 못 찾음"; ls -R; exit 1; fi
           DIR="$(dirname "$SPEC")"
