@@ -13,22 +13,23 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Build (unsigned)
+      - name: Build
         run: |
+          SPEC="$(find . -name project.yml -not -path '*/.git/*' | head -1)"
+          if [ -z "$SPEC" ]; then echo "project.yml 을 못 찾음"; ls -R; exit 1; fi
+          DIR="$(dirname "$SPEC")"
+          echo "프로젝트 폴더: $DIR"
+          cd "$DIR"
+          xcodegen generate
           xcodebuild -project GyeoiBoard.xcodeproj \
             -target GyeoiBoard \
             -configuration Release \
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build
-
-      - name: Package IPA
-        run: |
-          mkdir -p Payload
-          cp -R build/Release-iphoneos/GyeoiBoard.app Payload/
+          mkdir -p "$GITHUB_WORKSPACE/Payload"
+          cp -R build/Release-iphoneos/GyeoiBoard.app "$GITHUB_WORKSPACE/Payload/"
+          cd "$GITHUB_WORKSPACE"
           zip -qry GyeoiBoard.ipa Payload
 
       - uses: actions/upload-artifact@v4
